@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sterile Dial Collection · Product Catalog</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <span class="brand-eyebrow">STERILE DIAL COLLECTION</span>
+        <h1 class="brand-title">No-Logo Watch Catalog</h1>
+      </div>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search by code or model (e.g. 6001, 009)" autocomplete="off" />
+          <button id="clearSearchBtn" class="clear-btn" type="button" aria-label="Clear search" hidden>&times;</button>
+        </div>
+        <div class="count-pill" id="resultCount">Loading...</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-inner">
+        <div class="dial-tabs" role="tablist" aria-label="Dial text filter">
+          <button class="dial-tab active" data-dial="all" role="tab" aria-selected="true">All No-Logo</button>
+          <button class="dial-tab" data-dial="pure" role="tab" aria-selected="false">Clean Dial Only</button>
+          <button class="dial-tab" data-dial="spec" role="tab" aria-selected="false">With Generic Spec Text</button>
+        </div>
+        <div class="series-scroll" id="seriesFilter" aria-label="Series filter"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="intro-strip">
+      <p>Click any watch to <strong>zoom in for HD details</strong> and browse. Tap the icon below each photo to <strong>copy the code</strong> for inquiry.</p>
+    </div>
+
+    <section class="gallery-grid" id="galleryGrid" aria-live="polite"></section>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <p id="emptyMessage">No matching models found.</p>
+      <button id="resetFilterBtn" type="button" class="reset-btn">Show All Models</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Sterile Dial Product Catalog · High-Resolution WebP · Mobile &amp; Desktop Optimized</p>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image detail preview" hidden>
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+
+    <div class="lightbox-topbar">
+      <div class="lightbox-counter" id="lbCounter">1 / 1</div>
+      <div class="lightbox-tools">
+        <button class="lb-icon-btn" id="lbZoomBtn" type="button" title="Zoom in / reset (double-click image)" aria-label="Zoom in or reset image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </button>
+        <button class="lb-icon-btn" id="lbCloseBtn" type="button" title="Close (Esc)" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button class="lb-nav lb-prev" id="lbPrevBtn" type="button" aria-label="Previous">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="lightbox-stage" id="lbStage">
+      <div class="lb-image-wrap" id="lbImageWrap">
+        <img id="lbImage" src="" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <button class="lb-nav lb-next" id="lbNextBtn" type="button" aria-label="Next">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="lightbox-bottombar">
+      <div class="lb-meta">
+        <span class="lb-no" id="lbNo">NO.001</span>
+        <span class="lb-code" id="lbCode">Model</span>
+        <span class="lb-tag" id="lbTag" hidden>Generic Spec Text</span>
+      </div>
+      <button class="lb-copy-btn" id="lbCopyBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Copy Code for Inquiry</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

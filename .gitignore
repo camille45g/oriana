@@ -1,0 +1,6 @@
+# Keep raw high-size originals local; only deploy compressed WebP images/
+raw-images/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
