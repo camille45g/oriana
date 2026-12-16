@@ -112,7 +112,7 @@ def process_raw_images() -> tuple[int, int]:
             skipped += 1
             continue
 
-        print(f"  [压缩] {src_path.name} -> images/{out_name}")
+        print(f"  [COMPRESS] {src_path.name} -> images/{out_name}")
         convert_to_webp(src_path, full_dst, thumb_dst)
         converted += 1
 
@@ -125,7 +125,7 @@ def build_images_json() -> int:
         if p.is_file() and p.suffix.lower() == ".webp"
     ]
 
-    # Sort newest first (mtime descending), then by filename ascending for deterministic tie-breaking
+    # Sort newest first (mtime descending), then by filename ascending
     webp_files.sort(key=lambda p: (-p.stat().st_mtime, p.stem.lower()))
 
     entries = []
@@ -133,7 +133,6 @@ def build_images_json() -> int:
         code = p.stem
         thumb_path = THUMBS_DIR / p.name
         if not thumb_path.exists():
-            # Ensure thumb exists even if a .webp was placed directly in images/
             with Image.open(p) as im:
                 im = im.convert("RGB")
                 im.thumbnail((THUMB_MAX_DIM, THUMB_MAX_DIM), Image.Resampling.LANCZOS)
@@ -159,19 +158,19 @@ def build_images_json() -> int:
             "updatedAt": updated_at,
         })
 
-    with open(MANIFEST_PATH, "w", encoding="utf-8") as fp:
+    with open(MANIFEST_PATH, "w", encoding="utf-8", newline="\n") as fp:
         json.dump(entries, fp, ensure_ascii=False, indent=2)
         fp.write("\n")
 
     return len(entries)
 
 
-def run_git_sync() -> None:
+def run_git_sync() -> bool:
     if not (ROOT_DIR / ".git").exists():
-        print("[Git] 当前目录尚未初始化 Git 仓库，已跳过推送。")
-        return
+        print("[Git] No .git directory found. Skipping git push.")
+        return True
 
-    print("\n[3/3] 正在同步到 GitHub 远程仓库...")
+    print("\n[3/3] Syncing changes to GitHub...")
     subprocess.run(["git", "add", "."], cwd=ROOT_DIR, check=True)
 
     status = subprocess.run(
@@ -182,8 +181,8 @@ def run_git_sync() -> None:
         check=True,
     )
     if not status.stdout.strip():
-        print("  没有检测到新改动，远程仓库已是最新状态。")
-        return
+        print("  No new changes detected. Repository is already up to date.")
+        return True
 
     commit_res = subprocess.run(
         ["git", "commit", "-m", "update photos"],
@@ -192,10 +191,10 @@ def run_git_sync() -> None:
         text=True,
     )
     if commit_res.returncode != 0:
-        print("  [警告] git commit 失败：")
+        print("  [ERROR] git commit failed:")
         print(commit_res.stderr or commit_res.stdout)
-        return
-    print("  已完成提交：update photos")
+        return False
+    print("  Committed: update photos")
 
     remotes = subprocess.run(
         ["git", "remote"],
@@ -205,8 +204,8 @@ def run_git_sync() -> None:
         check=True,
     )
     if not remotes.stdout.strip():
-        print("  [提示] 尚未绑定 GitHub 远程仓库（origin），已跳过 git push。")
-        return
+        print("  [INFO] No git remote configured. Skipping git push.")
+        return True
 
     push_res = subprocess.run(
         ["git", "push"],
@@ -215,33 +214,37 @@ def run_git_sync() -> None:
         text=True,
     )
     if push_res.returncode != 0:
-        print("  [警告] git push 失败，请检查网络或 GitHub 登录凭证：")
+        print("  [ERROR] git push failed. Please check network/proxy or GitHub login:")
         print(push_res.stderr or push_res.stdout)
-        return
-    print("  已成功推送到 GitHub！Cloudflare Pages 将在数秒内自动更新上线。")
+        return False
+    print("  Pushed to GitHub successfully! Cloudflare Pages will auto-deploy shortly.")
+    return True
 
 
-def main() -> None:
+def main() -> int:
     skip_git = "--no-git" in sys.argv
     print("========================================")
-    print("       无标腕表图库 · 一键自动更新")
+    print("     Watch Catalog - Auto Updater")
     print("========================================\n")
 
-    print("[1/3] 扫描 raw-images 文件夹并压缩新增图片...")
+    print("[1/3] Scanning raw-images/ and compressing new photos...")
     converted, skipped = process_raw_images()
-    print(f"  完成：新增压缩 {converted} 张，自动跳过已处理 {skipped} 张。")
+    print(f"  Done: {converted} newly compressed, {skipped} already processed (skipped).")
 
-    print("\n[2/3] 生成最新 images.json（按时间倒序，新图排最前）...")
+    print("\n[2/3] Generating images.json (newest photos first)...")
     total = build_images_json()
-    print(f"  完成：images.json 共收录 {total} 款产品。")
+    print(f"  Done: {total} models listed in images.json.")
 
     if not skip_git:
-        run_git_sync()
+        ok = run_git_sync()
+        if not ok:
+            return 1
     else:
-        print("\n[3/3] 已通过 --no-git 跳过 Git 提交与推送。")
+        print("\n[3/3] Skipped git push (--no-git).")
 
-    print("\n全部完成！")
+    print("\nAll done!")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
