@@ -79,7 +79,7 @@ def convert_to_webp(src_path: Path, full_dst: Path, thumb_dst: Path) -> None:
     os.utime(thumb_dst, (st.st_atime, st.st_mtime))
 
 
-def process_raw_images() -> tuple[int, int]:
+def process_raw_images() -> tuple[int, int, int]:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     THUMBS_DIR.mkdir(parents=True, exist_ok=True)
@@ -95,11 +95,13 @@ def process_raw_images() -> tuple[int, int]:
 
     converted = 0
     skipped = 0
+    expected_names: set[str] = set()
 
     for src_path in raw_files:
         ext_clean = src_path.suffix.lstrip(".").lower()
         out_stem = f"{src_path.stem}_{ext_clean}" if stem_counts[src_path.stem] > 1 else src_path.stem
         out_name = f"{out_stem}.webp"
+        expected_names.add(out_name)
         full_dst = IMAGES_DIR / out_name
         thumb_dst = THUMBS_DIR / out_name
 
@@ -116,7 +118,17 @@ def process_raw_images() -> tuple[int, int]:
         convert_to_webp(src_path, full_dst, thumb_dst)
         converted += 1
 
-    return converted, skipped
+    # Remove stale WebP files if raw-images/ is populated and an old output no longer matches
+    removed = 0
+    if expected_names:
+        for old_webp in list(IMAGES_DIR.glob("*.webp")):
+            if old_webp.name not in expected_names:
+                old_webp.unlink(missing_ok=True)
+                (THUMBS_DIR / old_webp.name).unlink(missing_ok=True)
+                print(f"  [CLEANUP] Removed stale images/{old_webp.name}")
+                removed += 1
+
+    return converted, skipped, removed
 
 
 def build_images_json() -> int:
@@ -228,8 +240,8 @@ def main() -> int:
     print("========================================\n")
 
     print("[1/3] Scanning raw-images/ and compressing new photos...")
-    converted, skipped = process_raw_images()
-    print(f"  Done: {converted} newly compressed, {skipped} already processed (skipped).")
+    converted, skipped, removed = process_raw_images()
+    print(f"  Done: {converted} newly compressed, {skipped} skipped, {removed} stale removed.")
 
     print("\n[2/3] Generating images.json (newest photos first)...")
     total = build_images_json()
