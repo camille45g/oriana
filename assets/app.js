@@ -149,6 +149,20 @@
       img.decoding = 'async';
       media.appendChild(img);
 
+      if (item.movement || item.caseSize) {
+        const hoverSpecs = document.createElement('div');
+        hoverSpecs.className = 'card-hover-specs';
+        let rowsHtml = '';
+        if (item.movement) {
+          rowsHtml += `<div class="card-hover-row"><span class="card-hover-label">Movement</span><span class="card-hover-value">${item.movement}</span></div>`;
+        }
+        if (item.caseSize) {
+          rowsHtml += `<div class="card-hover-row"><span class="card-hover-label">Case Size</span><span class="card-hover-value">${item.caseSize}</span></div>`;
+        }
+        hoverSpecs.innerHTML = rowsHtml;
+        media.appendChild(hoverSpecs);
+      }
+
       const footer = document.createElement('div');
       footer.className = 'card-footer';
 
