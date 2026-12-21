@@ -41,65 +41,64 @@ SPEC_TEXT_CODES = {
     "6041-1", "6041-2", "6041-3", "6041-4", "6041",
 }
 
-# Series -> (Compatible Movement, Case Diameter)
-# Rules based on factory spec sheets + bezel inspection (24h bezel GMT -> NH34 only)
+# Series -> (Compatible Movement with Brand, Case Diameter)
+# Rules based on factory spec sheets + bezel inspection (24h bezel GMT -> Seiko NH34 only)
 SERIES_SPECS: dict[str, tuple[str, str]] = {
-    # 009 & 09 are 6009 GMT models (24-hour bezel -> NH34 only, 41mm)
-    "009": ("NH34", "41mm"),
-    "09": ("NH34", "41mm"),
-    # 901-904 & 9001-9008 chronographs -> VK63, 39mm
-    "901": ("VK63", "39mm"),
-    "902": ("VK63", "39mm"),
-    "903": ("VK63", "39mm"),
-    "904": ("VK63", "39mm"),
-    "9000": ("VK63", "39mm"),
-    # 5001 -> NH35 / NH36 / NH38, 36mm & 39mm
-    "5001": ("NH35 / NH36 / NH38", "36mm / 39mm"),
-    # 6002 family (including 6000/60007, 60012, 60015, 6021) -> NH35 / Miyota 8215, 36mm & 39mm
-    "6000": ("NH35 / Miyota 8215", "36mm / 39mm"),
-    "6002": ("NH35 / Miyota 8215", "36mm / 39mm"),
-    "60012": ("NH35 / Miyota 8215", "36mm / 39mm"),
-    "60015": ("NH35 / Miyota 8215", "36mm / 39mm"),
-    "6021": ("NH35 / Miyota 8215", "36mm / 39mm"),
-    # 6001 photos all have 24-hour GMT bezel -> NH34 only, 36mm / 40mm
-    "6001": ("NH34", "36mm / 40mm"),
-    # 6003 -> NH35 / NH34, 39mm
-    "6003": ("NH35 / NH34", "39mm"),
-    # 6005 fixed 24-hour GMT bezel -> NH34 only, 39mm
-    "6005": ("NH34", "39mm"),
-    "6006": ("NH35", "40mm"),
-    "6007": ("NH35", "40mm"),
-    # 6008 diver (60-min bezel) -> NH35 / Miyota 8215, 41mm
-    "6008": ("NH35 / Miyota 8215", "41mm"),
-    # 6009 diver (60-min bezel) -> NH35 / Miyota 8215, 41mm
-    "6009": ("NH35 / Miyota 8215", "41mm"),
-    # 6010 smooth bezel 3-hand -> NH35 / Miyota 8215, 41mm
-    "6010": ("NH35 / Miyota 8215", "41mm"),
-    "6011": ("NH35 / Miyota 8215", "41mm"),
-    "6012": ("NH35", "36mm / 41mm"),
-    "6013": ("NH35 / Miyota 8215", "41mm"),
-    "6014": ("NH35", ""),
-    "6015": ("NH35", "40mm"),
-    "6016": ("1655", "41mm"),
-    "6017": ("NH35", "40mm"),
-    "6018": ("NH35", "41mm"),
-    "6019": ("NH35", "41mm"),
-    "6020": ("NH35", "40mm"),
-    "6022": ("3600", "42mm"),
-    "6023": ("3600", "43mm"),
-    "6025": ("3600", "43mm"),
-    "6026": ("NH35", "36mm / 39mm"),
-    "6028": ("NH35", ""),
-    "6029": ("3600", "42mm"),
-    "6030": ("NH35", "42mm"),
-    "6031": ("NH35", ""),
-    "6032": ("NH35 / Miyota 8215", ""),
-    "6033": ("NH35 / Miyota 8215", ""),
-    # 6034 cushion diver open-heart + 24h subdial -> NH39, 42mm
-    "6034": ("NH39", "42mm"),
-    "6041": ("NH35", ""),
-    "6050": ("3600", ""),
-    "6052": ("ETA 2824 / PT5000 / 2130", "39mm"),
+    # 009 & 09 are 6009 GMT models (24-hour bezel -> Seiko NH34 only, 41mm)
+    "009": ("Seiko NH34", "41mm"),
+    "09": ("Seiko NH34", "41mm"),
+    # 901-904 & 9001-9008 chronographs -> Seiko VK63, 39mm
+    "901": ("Seiko VK63", "39mm"),
+    "902": ("Seiko VK63", "39mm"),
+    "903": ("Seiko VK63", "39mm"),
+    "904": ("Seiko VK63", "39mm"),
+    "9000": ("Seiko VK63", "39mm"),
+    # 5001 -> Seiko NH35 / NH36 / NH38, 36mm & 39mm
+    "5001": ("Seiko NH35 / NH36 / NH38", "36mm / 39mm"),
+    # 6002 family (including 6000/60007, 60012, 60015, 6021) -> Seiko NH35 / Miyota 8215, 36mm & 39mm
+    "6000": ("Seiko NH35 / Miyota 8215", "36mm / 39mm"),
+    "6002": ("Seiko NH35 / Miyota 8215", "36mm / 39mm"),
+    "60012": ("Seiko NH35 / Miyota 8215", "36mm / 39mm"),
+    "60015": ("Seiko NH35 / Miyota 8215", "36mm / 39mm"),
+    "6021": ("Seiko NH35 / Miyota 8215", "36mm / 39mm"),
+    # 6001 photos all have 24-hour GMT bezel -> Seiko NH34 only, 36mm / 40mm
+    "6001": ("Seiko NH34", "36mm / 40mm"),
+    # 6003 -> Seiko NH35 / NH34, 39mm
+    "6003": ("Seiko NH35 / NH34", "39mm"),
+    # 6005 fixed 24-hour GMT bezel -> Seiko NH34 only, 39mm
+    "6005": ("Seiko NH34", "39mm"),
+    "6006": ("Seiko NH35", "40mm"),
+    "6007": ("Seiko NH35", "40mm"),
+    # 6008 diver (60-min bezel) -> Seiko NH35 / Miyota 8215, 41mm
+    "6008": ("Seiko NH35 / Miyota 8215", "41mm"),
+    # 6009 diver (60-min bezel) -> Seiko NH35 / Miyota 8215, 41mm
+    "6009": ("Seiko NH35 / Miyota 8215", "41mm"),
+    # 6010 smooth bezel 3-hand -> Seiko NH35 / Miyota 8215, 41mm
+    "6010": ("Seiko NH35 / Miyota 8215", "41mm"),
+    "6011": ("Seiko NH35 / Miyota 8215", "41mm"),
+    "6012": ("Seiko NH35", "36mm / 41mm"),
+    "6013": ("Seiko NH35 / Miyota 8215", "41mm"),
+    "6015": ("Seiko NH35", "40mm"),
+    "6016": ("Seagull 1655", "41mm"),
+    "6017": ("Seiko NH35", "40mm"),
+    "6018": ("Seiko NH35", "41mm"),
+    "6019": ("Seiko NH35", "41mm"),
+    "6020": ("Seiko NH35", "40mm"),
+    "6022": ("Seagull ST3600", "42mm"),
+    "6023": ("Seagull ST3600", "43mm"),
+    "6025": ("Seagull ST3600", "43mm"),
+    "6026": ("Seiko NH35", "36mm / 39mm"),
+    "6028": ("Seiko NH35", ""),
+    "6029": ("Seagull ST3600", "42mm"),
+    "6030": ("Seiko NH35", "42mm"),
+    "6031": ("Seiko NH35", ""),
+    "6032": ("Seiko NH35 / Miyota 8215", ""),
+    "6033": ("Seiko NH35 / Miyota 8215", ""),
+    # 6034 cushion diver open-heart + 24h subdial -> Seiko NH39, 42mm
+    "6034": ("Seiko NH39", "42mm"),
+    "6041": ("Seiko NH35", ""),
+    "6050": ("Seagull ST3600", ""),
+    "6052": ("ETA 2824 / HKPT PT5000 / Seagull ST2130", "39mm"),
 }
 
 
