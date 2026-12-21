@@ -20,7 +20,7 @@
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="searchInput" type="search" placeholder="Search by code or model (e.g. 6001, 009)" autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="Search by code, movement, or size (e.g. 6001, NH34, 39mm)" autocomplete="off" />
           <button id="clearSearchBtn" class="clear-btn" type="button" aria-label="Clear search" hidden>&times;</button>
         </div>
         <div class="count-pill" id="resultCount">Loading...</div>
@@ -99,10 +99,22 @@
     </button>
 
     <div class="lightbox-bottombar">
-      <div class="lb-meta">
-        <span class="lb-no" id="lbNo">NO.001</span>
-        <span class="lb-code" id="lbCode">Model</span>
-        <span class="lb-tag" id="lbTag" hidden>Generic Spec Text</span>
+      <div class="lb-info-group">
+        <div class="lb-meta">
+          <span class="lb-no" id="lbNo">NO.001</span>
+          <span class="lb-code" id="lbCode">Model</span>
+          <span class="lb-tag" id="lbTag" hidden>Generic Spec Text</span>
+        </div>
+        <div class="lb-specs" id="lbSpecs" hidden>
+          <span class="lb-spec-pill" id="lbMovementPill" hidden>
+            <span class="lb-spec-label">Movement</span>
+            <strong id="lbMovement"></strong>
+          </span>
+          <span class="lb-spec-pill" id="lbSizePill" hidden>
+            <span class="lb-spec-label">Case Size</span>
+            <strong id="lbCaseSize"></strong>
+          </span>
+        </div>
       </div>
       <button class="lb-copy-btn" id="lbCopyBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

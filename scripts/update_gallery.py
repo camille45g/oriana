@@ -2,7 +2,7 @@
 """
 Auto-update watch gallery:
 1. Scan raw-images/ for new or updated images, compress to WebP in images/ and images/thumbs/ (skipping already processed files).
-2. Rebuild images.json sorted by modification time descending (newest photos first).
+2. Rebuild images.json sorted by modification time descending (newest photos first), with compatible movement and case size specs.
 3. Run git add ., git commit -m "update photos", and git push.
 """
 
@@ -41,6 +41,67 @@ SPEC_TEXT_CODES = {
     "6041-1", "6041-2", "6041-3", "6041-4", "6041",
 }
 
+# Series -> (Compatible Movement, Case Diameter)
+# Rules based on factory spec sheets + bezel inspection (24h bezel GMT -> NH34 only)
+SERIES_SPECS: dict[str, tuple[str, str]] = {
+    # 009 & 09 are 6009 GMT models (24-hour bezel -> NH34 only, 41mm)
+    "009": ("NH34", "41mm"),
+    "09": ("NH34", "41mm"),
+    # 901-904 & 9001-9008 chronographs -> VK63, 39mm
+    "901": ("VK63", "39mm"),
+    "902": ("VK63", "39mm"),
+    "903": ("VK63", "39mm"),
+    "904": ("VK63", "39mm"),
+    "9000": ("VK63", "39mm"),
+    # 5001 -> NH35 / NH36 / NH38, 36mm & 39mm
+    "5001": ("NH35 / NH36 / NH38", "36mm / 39mm"),
+    # 6002 family (including 6000/60007, 60012, 60015, 6021) -> NH35 / Miyota 8215, 36mm & 39mm
+    "6000": ("NH35 / Miyota 8215", "36mm / 39mm"),
+    "6002": ("NH35 / Miyota 8215", "36mm / 39mm"),
+    "60012": ("NH35 / Miyota 8215", "36mm / 39mm"),
+    "60015": ("NH35 / Miyota 8215", "36mm / 39mm"),
+    "6021": ("NH35 / Miyota 8215", "36mm / 39mm"),
+    # 6001 photos all have 24-hour GMT bezel -> NH34 only, 36mm / 40mm
+    "6001": ("NH34", "36mm / 40mm"),
+    # 6003 -> NH35 / NH34, 39mm
+    "6003": ("NH35 / NH34", "39mm"),
+    # 6005 fixed 24-hour GMT bezel -> NH34 only, 39mm
+    "6005": ("NH34", "39mm"),
+    "6006": ("NH35", "40mm"),
+    "6007": ("NH35", "40mm"),
+    # 6008 diver (60-min bezel) -> NH35 / Miyota 8215, 41mm
+    "6008": ("NH35 / Miyota 8215", "41mm"),
+    # 6009 diver (60-min bezel) -> NH35 / Miyota 8215, 41mm
+    "6009": ("NH35 / Miyota 8215", "41mm"),
+    # 6010 smooth bezel 3-hand -> NH35 / Miyota 8215, 41mm
+    "6010": ("NH35 / Miyota 8215", "41mm"),
+    "6011": ("NH35 / Miyota 8215", "41mm"),
+    "6012": ("NH35", "36mm / 41mm"),
+    "6013": ("NH35 / Miyota 8215", "41mm"),
+    "6014": ("NH35", ""),
+    "6015": ("NH35", "40mm"),
+    "6016": ("1655", "41mm"),
+    "6017": ("NH35", "40mm"),
+    "6018": ("NH35", "41mm"),
+    "6019": ("NH35", "41mm"),
+    "6020": ("NH35", "40mm"),
+    "6022": ("3600", "42mm"),
+    "6023": ("3600", "43mm"),
+    "6025": ("3600", "43mm"),
+    "6026": ("NH35", "36mm / 39mm"),
+    "6028": ("NH35", ""),
+    "6029": ("3600", "42mm"),
+    "6030": ("NH35", "42mm"),
+    "6031": ("NH35", ""),
+    "6032": ("NH35 / Miyota 8215", ""),
+    "6033": ("NH35 / Miyota 8215", ""),
+    # 6034 cushion diver open-heart + 24h subdial -> NH39, 42mm
+    "6034": ("NH39", "42mm"),
+    "6041": ("NH35", ""),
+    "6050": ("3600", ""),
+    "6052": ("ETA 2824 / PT5000 / 2130", "39mm"),
+}
+
 
 def get_series(code: str) -> str:
     m = re.match(r"^(\d+)", code)
@@ -52,6 +113,10 @@ def get_series(code: str) -> str:
     if num.startswith("900"):
         return "9000"
     return num
+
+
+def get_specs(series: str) -> tuple[str, str]:
+    return SERIES_SPECS.get(series, ("", ""))
 
 
 def convert_to_webp(src_path: Path, full_dst: Path, thumb_dst: Path) -> None:
@@ -143,6 +208,9 @@ def build_images_json() -> int:
     entries = []
     for idx, p in enumerate(webp_files, 1):
         code = p.stem
+        series = get_series(code)
+        movement, case_size = get_specs(series)
+
         thumb_path = THUMBS_DIR / p.name
         if not thumb_path.exists():
             with Image.open(p) as im:
@@ -160,7 +228,9 @@ def build_images_json() -> int:
             "index": idx,
             "no": f"NO.{idx:03d}",
             "code": code,
-            "series": get_series(code),
+            "series": series,
+            "movement": movement,
+            "caseSize": case_size,
             "hasSpecText": code in SPEC_TEXT_CODES,
             "src": f"images/{p.name}",
             "thumb": f"images/thumbs/{p.name}",

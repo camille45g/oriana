@@ -32,6 +32,11 @@
   const lbNo = document.getElementById('lbNo');
   const lbCode = document.getElementById('lbCode');
   const lbTag = document.getElementById('lbTag');
+  const lbSpecs = document.getElementById('lbSpecs');
+  const lbMovementPill = document.getElementById('lbMovementPill');
+  const lbMovement = document.getElementById('lbMovement');
+  const lbSizePill = document.getElementById('lbSizePill');
+  const lbCaseSize = document.getElementById('lbCaseSize');
   const lbPrevBtn = document.getElementById('lbPrevBtn');
   const lbNextBtn = document.getElementById('lbNextBtn');
   const lbCloseBtn = document.getElementById('lbCloseBtn');
@@ -48,7 +53,11 @@
   }
 
   async function copyInquiryCode(item) {
-    const text = `${item.no} (Model: ${item.code})`;
+    const specParts = [];
+    if (item.movement) specParts.push(`Movement: ${item.movement}`);
+    if (item.caseSize) specParts.push(`Size: ${item.caseSize}`);
+    const specSuffix = specParts.length ? ` | ${specParts.join(' | ')}` : '';
+    const text = `${item.no} (Model: ${item.code}${specSuffix})`;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
@@ -105,7 +114,7 @@
       if (state.dial === 'spec' && !item.hasSpecText) return false;
       if (state.series !== 'ALL' && item.series !== state.series) return false;
       if (q) {
-        const hay = `${item.no} ${item.code} ${item.series}`.toLowerCase();
+        const hay = `${item.no} ${item.code} ${item.series} ${item.movement || ''} ${item.caseSize || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -208,6 +217,14 @@
     lbNo.textContent = item.no;
     lbCode.textContent = `Model ${item.code}`;
     lbTag.hidden = !item.hasSpecText;
+
+    const hasMovement = Boolean(item.movement);
+    const hasSize = Boolean(item.caseSize);
+    lbMovement.textContent = item.movement || '';
+    lbMovementPill.hidden = !hasMovement;
+    lbCaseSize.textContent = item.caseSize || '';
+    lbSizePill.hidden = !hasSize;
+    lbSpecs.hidden = !(hasMovement || hasSize);
 
     // Preload neighbors for instant switching
     const prevIdx = (state.lightboxIndex - 1 + state.filtered.length) % state.filtered.length;
